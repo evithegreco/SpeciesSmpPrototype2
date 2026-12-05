@@ -188,7 +188,7 @@ public final class SpeciesModels {
             return;
         }
         double seconds = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
-        float ride = (float)this.plugin.getConfig().getDouble("ride-height", 1.8);
+        float configRide = (float)this.plugin.getConfig().getDouble("ride-height", 1.8);
         for (UUID uuid : new ArrayList<UUID>(this.active.keySet())) {
             Player player = Bukkit.getPlayer((UUID)uuid);
             if (player == null || !player.isOnline() || player.isDead() || this.cinematics.active(player) || player.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
@@ -210,11 +210,19 @@ public final class SpeciesModels {
             float headYaw = player.getLocation().getYaw();
             float headPitch = player.getLocation().getPitch();
             float body = SpeciesModels.bodyYaw(player);
+            // real height of the ride point above the feet (it drops when crouching)
+            float ride = SpeciesModels.measureRide(player, parts, configRide);
+            boolean sneaking = player.isSneaking() && !player.isGliding() && !player.isSwimming();
+            float bodyDrop = sneaking ? (float)this.plugin.getConfig().getDouble("sneak.body-drop", 0.31) : 0.0f;
+            float headDrop = sneaking ? (float)this.plugin.getConfig().getDouble("sneak.head-drop", 0.37) : 0.0f;
+            float tilt = sneaking ? (float)Math.toRadians(this.plugin.getConfig().getDouble("sneak.body-tilt", 28.6)) : 0.0f;
             Quaternionf pitchRot = new Quaternionf().rotationX((float)Math.toRadians((double)headPitch));
+            Quaternionf tiltRot = new Quaternionf().rotationX(tilt);
             for (Part part : parts) {
                 part.display.setRotation(part.head ? headYaw : body, 0.0f);
                 boolean pitchChanged = part.head && Math.abs(headPitch - part.lastPitch) > 0.5f;
-                if (part.swing == 0.0f && part.applied && !pitchChanged) continue;
+                boolean poseChanged = sneaking != part.lastSneak || Math.abs(ride - part.lastRide) > 0.02f;
+                if (part.swing == 0.0f && part.applied && !pitchChanged && !poseChanged) continue;
                 float angle = part.swing == 0.0f ? 0.0f : (float)Math.toRadians((double)part.swing * Math.sin(seconds / (double)part.period * Math.PI * 2.0 + (double)part.phase));
                 Quaternionf rotation = new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
                 float shift = (part.head ? 1.4f : 0.0f) - ride;
@@ -223,18 +231,35 @@ public final class SpeciesModels {
                 Vector3f corner = new Vector3f((Vector3fc)center).sub(part.size.x / 2.0f, part.size.y / 2.0f, part.size.z / 2.0f);
                 Vector3f translation = new Vector3f((Vector3fc)corner).sub((Vector3fc)pivot).rotate((Quaternionfc)rotation).add((Vector3fc)pivot);
                 if (part.head) {
-                    // Tilt the whole ear around the neck by the player's pitch.
-                    // Neck = head-space origin. Raise the y value (e.g. shift + 0.2f) to pivot around mid-head instead.
+                    // Tilt the ear around the neck by the player's pitch, then lower it when crouching.
                     Vector3f neck = new Vector3f(0.0f, shift, 0.0f);
-                    translation.sub((Vector3fc)neck).rotate((Quaternionfc)pitchRot).add((Vector3fc)neck);
+                    translation.sub((Vector3fc)neck).rotate((Quaternionfc)pitchRot).add((Vector3fc)neck).sub(0.0f, headDrop, 0.0f);
                     rotation = new Quaternionf((Quaternionfc)pitchRot).mul((Quaternionfc)rotation);
                     part.lastPitch = headPitch;
+                } else if (sneaking) {
+                    // Lean body parts (tail) forward around the shoulders, then lower them, like the vanilla crouch pose.
+                    Vector3f shoulder = new Vector3f(0.0f, 1.4f - ride, 0.0f);
+                    translation.sub((Vector3fc)shoulder).rotate((Quaternionfc)tiltRot).add((Vector3fc)shoulder).sub(0.0f, bodyDrop, 0.0f);
+                    rotation = new Quaternionf((Quaternionfc)tiltRot).mul((Quaternionfc)rotation);
                 }
+                part.lastSneak = sneaking;
+                part.lastRide = ride;
                 part.display.setTransformation(new Transformation(translation, rotation, new Vector3f((Vector3fc)part.size), new Quaternionf()));
                 part.display.setInterpolationDelay(0);
                 part.applied = true;
             }
         }
+    }
+
+    private static float measureRide(Player player, List<Part> parts, float fallback) {
+        for (Part part : parts) {
+            if (part.display == null || !part.display.isValid()) continue;
+            float measured = (float)(part.display.getLocation().getY() - player.getLocation().getY());
+            if (measured > 0.5f && measured < 3.0f) {
+                return measured;
+            }
+        }
+        return fallback;
     }
 
     public void shutdown() {
@@ -258,6 +283,8 @@ public final class SpeciesModels {
         float phase;
         boolean applied;
         float lastPitch;
+        float lastRide;
+        boolean lastSneak;
 
         private Part() {
         }
