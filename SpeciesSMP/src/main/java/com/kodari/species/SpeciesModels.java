@@ -24,6 +24,8 @@ import java.util.UUID;
  * No resource pack and no extra plugins are needed.
  */
 public final class SpeciesModels {
+    /** Height (relative to the player's feet) that head parts are measured from. */
+    private static final float NECK = 1.4f;
     private static final Method BODY_YAW = findBodyYaw();
 
     private static final class Part {
@@ -97,10 +99,14 @@ public final class SpeciesModels {
                 display.setBlock(material.createBlockData());
                 display.setPersistent(false);
                 display.setGravity(false);
-                display.setTeleportDuration(1);
                 display.setInterpolationDuration(2);
                 display.setViewRange(1.0f);
             });
+            if (!player.addPassenger(part.display)) {
+                part.display.remove();
+                plugin.getLogger().warning("Could not attach a species part to " + player.getName() + ".");
+                continue;
+            }
             parts.add(part);
         }
         if (!parts.isEmpty()) active.put(player.getUniqueId(), parts);
@@ -140,6 +146,7 @@ public final class SpeciesModels {
     public void tick() {
         if (active.isEmpty()) return;
         double seconds = (System.currentTimeMillis() % 1_000_000L) / 1000.0;
+        float ride = (float) plugin.getConfig().getDouble("ride-height", 1.8);
         for (UUID uuid : new ArrayList<>(active.keySet())) {
             Player player = Bukkit.getPlayer(uuid);
             if (player == null || !player.isOnline() || player.isDead() || cinematics.active(player)
@@ -151,31 +158,25 @@ public final class SpeciesModels {
             if (parts == null) continue;
             boolean broken = false;
             for (Part part : parts) {
-                if (part.display == null || !part.display.isValid()
-                        || !part.display.getWorld().equals(player.getWorld())) { broken = true; break; }
+                if (part.display == null || !part.display.isValid() || part.display.getVehicle() == null) { broken = true; break; }
             }
             if (broken) {
                 refresh(player);
                 continue;
             }
-            Location base = player.getLocation();
-            double neck = player.isSneaking() ? 1.25 : 1.5;
+            float headYaw = player.getLocation().getYaw();
             float body = bodyYaw(player);
             for (Part part : parts) {
-                Location at = base.clone();
-                if (part.head) {
-                    at.add(0, neck, 0);
-                } else {
-                    at.setYaw(body);
-                    at.setPitch(0);
-                }
-                part.display.teleport(at);
+                part.display.setRotation(part.head ? headYaw : body, 0f);
                 if (part.swing == 0f && part.applied) continue;
                 float angle = part.swing == 0f ? 0f
                         : (float) Math.toRadians(part.swing * Math.sin(seconds / part.period * Math.PI * 2 + part.phase));
                 Quaternionf rotation = new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
-                Vector3f corner = new Vector3f(part.center).sub(part.size.x / 2f, part.size.y / 2f, part.size.z / 2f);
-                Vector3f translation = new Vector3f(corner).sub(part.pivot).rotate(rotation).add(part.pivot);
+                float shift = (part.head ? NECK : 0f) - ride;
+                Vector3f center = new Vector3f(part.center.x, part.center.y + shift, part.center.z);
+                Vector3f pivot = new Vector3f(part.pivot.x, part.pivot.y + shift, part.pivot.z);
+                Vector3f corner = new Vector3f(center).sub(part.size.x / 2f, part.size.y / 2f, part.size.z / 2f);
+                Vector3f translation = new Vector3f(corner).sub(pivot).rotate(rotation).add(pivot);
                 part.display.setTransformation(new Transformation(translation, rotation, new Vector3f(part.size), new Quaternionf()));
                 part.display.setInterpolationDelay(0);
                 part.applied = true;
