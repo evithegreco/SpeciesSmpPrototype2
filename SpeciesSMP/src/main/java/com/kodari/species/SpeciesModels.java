@@ -37,6 +37,7 @@ import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -51,6 +52,7 @@ public final class SpeciesModels {
     private final Storage storage;
     private final Cinematics cinematics;
     private final Map<UUID, List<Part>> active = new HashMap<UUID, List<Part>>();
+    private final Map<UUID, Motion> motions = new HashMap<UUID, Motion>();
 
     public SpeciesModels(SpeciesPlugin plugin, Storage storage, Cinematics cinematics) {
         this.plugin = plugin;
@@ -84,6 +86,7 @@ public final class SpeciesModels {
     }
 
     private void removeParts(UUID uuid) {
+        this.motions.remove(uuid);
         List<Part> parts = this.active.remove(uuid);
         if (parts == null) {
             return;
@@ -127,7 +130,7 @@ public final class SpeciesModels {
                     this.plugin.getLogger().warning("Part " + index + " of " + definition.getName() + " has an invalid 'parent' (must be an earlier part).");
                 }
             }
-            part.animated = part.swing != 0.0f || part.parent != null && part.parent.animated;
+            part.animated = part.swing != 0.0f || part.follow != 0.0f || part.parent != null && part.parent.animated;
             byIndex[index] = part;
             boolean bright = part.bright;
             Material material = Compat.material(String.valueOf(entry.get("block"))).orElse(null);
@@ -169,6 +172,7 @@ public final class SpeciesModels {
         Vector3f rot = SpeciesModels.vec(entry.get("rot"), new Vector3f());
         part.staticRot = new Quaternionf().rotationYXZ((float)Math.toRadians((double)rot.y), (float)Math.toRadians((double)rot.x), (float)Math.toRadians((double)rot.z));
         part.bright = Boolean.TRUE.equals(entry.get("bright"));
+        part.follow = SpeciesModels.num(entry.get("follow"), 0.0f);
         Vector3f custom = SpeciesModels.vec(entry.get("swing-axis"), null);
         if (custom != null && custom.lengthSquared() > 1.0E-6f) {
             custom.normalize();
@@ -240,20 +244,38 @@ public final class SpeciesModels {
             float headYaw = player.getLocation().getYaw();
             float headPitch = player.getLocation().getPitch();
             float body = SpeciesModels.bodyYaw(player);
-            // ride point follows the hitbox height (1.8 standing, 1.5 crouching); fixed values, so no jitter while moving
+            // ride point follows the hitbox height (1.8 standing, 1.5 crouching, 0.6 swimming/gliding); fixed values, so no jitter while moving
             float ride = Math.max(0.5f, configRide + ((float)player.getHeight() - 1.8f));
-            boolean sneaking = player.isSneaking() && !player.isGliding() && !player.isSwimming();
+            Pose pose = player.getPose();
+            boolean gliding = player.isGliding() || pose == Pose.FALL_FLYING;
+            boolean prone = !gliding && pose == Pose.SWIMMING;          // swimming and crawling
+            boolean sneaking = player.isSneaking() && !gliding && !prone;
             float bodyDrop = sneaking ? (float)this.plugin.getConfig().getDouble("sneak.body-drop", 0.31) : 0.0f;
             float headDrop = sneaking ? (float)this.plugin.getConfig().getDouble("sneak.head-drop", 0.37) : 0.0f;
             float tilt = sneaking ? (float)Math.toRadians(this.plugin.getConfig().getDouble("sneak.body-tilt", 28.6)) : 0.0f;
-            Quaternionf pitchRot = new Quaternionf().rotationX((float)Math.toRadians((double)headPitch));
+            Motion motion = this.motions.computeIfAbsent(uuid, key -> new Motion());
+            motion.update(player, body);
+            // 0 = upright, 1 = fully horizontal; eases in and out over ~10 ticks like the vanilla model
+            float blendTarget = gliding || prone ? 1.0f : 0.0f;
+            motion.pose += Math.max(-0.1f, Math.min(0.1f, blendTarget - motion.pose));
+            float blend = motion.pose;
+            // vanilla turns the whole model about the feet by 90 + pitch (gliding, or swimming in water) or a flat 90 (crawling)
+            float poseAngle = blend * (float)Math.toRadians(gliding || prone && player.isInWater() ? 90.0f + headPitch : 90.0f);
+            Quaternionf poseRot = new Quaternionf().rotationX(poseAngle);
+            Vector3f poseOffset = gliding ? this.offset("pose.glide-offset", 0.0f, 0.0f, 0.0f) : this.offset("pose.swim-offset", 0.0f, -1.0f, -0.3f);
+            poseOffset.mul(blend);
+            Vector3f feet = new Vector3f(0.0f, -ride, 0.0f);
+            // while horizontal the head tilts back relative to the body; upright it simply follows the player's pitch
+            float headAngle = headPitch * (1.0f - blend) + (float)this.plugin.getConfig().getDouble("pose.head-tilt", -45.0) * blend;
+            Quaternionf pitchRot = new Quaternionf().rotationX((float)Math.toRadians((double)headAngle));
             Quaternionf tiltRot = new Quaternionf().rotationX(tilt);
             for (Part part : parts) {
                 part.display.setRotation(part.head ? headYaw : body, 0.0f);
-                boolean pitchChanged = part.head && Math.abs(headPitch - part.lastPitch) > 0.5f;
-                boolean poseChanged = sneaking != part.lastSneak || Math.abs(ride - part.lastRide) > 0.02f;
+                boolean pitchChanged = part.head && Math.abs(headAngle - part.lastPitch) > 0.5f;
+                boolean poseChanged = sneaking != part.lastSneak || Math.abs(ride - part.lastRide) > 0.02f
+                    || Math.abs(blend - part.lastBlend) > 0.001f || blend > 0.0f && Math.abs(headPitch - part.lastLook) > 0.5f;
                 if (!part.animated && part.applied && !pitchChanged && !poseChanged) continue;
-                Quaternionf swingRot = SpeciesModels.swingRotation(part, seconds);
+                Quaternionf swingRot = SpeciesModels.swingRotation(part, seconds, motion);
                 float shift = (part.head ? 1.4f : 0.0f) - ride;
                 Vector3f center = new Vector3f(part.center.x, part.center.y + shift, part.center.z);
                 Vector3f pivot = new Vector3f(part.pivot.x, part.pivot.y + shift, part.pivot.z);
@@ -263,7 +285,7 @@ public final class SpeciesModels {
                 Quaternionf rotation = new Quaternionf((Quaternionfc)swingRot).mul((Quaternionfc)part.staticRot);
                 // follow every parent joint (nearest first), so chains such as the tail bend smoothly
                 for (Part ancestor = part.parent; ancestor != null; ancestor = ancestor.parent) {
-                    Quaternionf ancestorRot = SpeciesModels.swingRotation(ancestor, seconds);
+                    Quaternionf ancestorRot = SpeciesModels.swingRotation(ancestor, seconds, motion);
                     Vector3f ancestorPivot = new Vector3f(ancestor.pivot.x, ancestor.pivot.y + shift, ancestor.pivot.z);
                     translation.sub((Vector3fc)ancestorPivot).rotate((Quaternionfc)ancestorRot).add((Vector3fc)ancestorPivot);
                     rotation = new Quaternionf((Quaternionfc)ancestorRot).mul((Quaternionfc)rotation);
@@ -273,13 +295,20 @@ public final class SpeciesModels {
                     Vector3f neck = new Vector3f(0.0f, shift, 0.0f);
                     translation.sub((Vector3fc)neck).rotate((Quaternionfc)pitchRot).add((Vector3fc)neck).sub(0.0f, headDrop, 0.0f);
                     rotation = new Quaternionf((Quaternionfc)pitchRot).mul((Quaternionfc)rotation);
-                    part.lastPitch = headPitch;
                 } else if (sneaking) {
                     // Lean body parts forward around the shoulders, then lower them, like the vanilla crouch pose.
                     Vector3f shoulder = new Vector3f(0.0f, 1.4f - ride, 0.0f);
                     translation.sub((Vector3fc)shoulder).rotate((Quaternionfc)tiltRot).add((Vector3fc)shoulder).sub(0.0f, bodyDrop, 0.0f);
                     rotation = new Quaternionf((Quaternionfc)tiltRot).mul((Quaternionfc)rotation);
                 }
+                if (blend > 0.0f) {
+                    // swimming / crawling / gliding: the whole creature (ears and tail included) lies down with the torso
+                    translation.add((Vector3fc)poseOffset).sub((Vector3fc)feet).rotate((Quaternionfc)poseRot).add((Vector3fc)feet);
+                    rotation = new Quaternionf((Quaternionfc)poseRot).mul((Quaternionfc)rotation);
+                }
+                part.lastPitch = headAngle;
+                part.lastLook = headPitch;
+                part.lastBlend = blend;
                 part.lastSneak = sneaking;
                 part.lastRide = ride;
                 part.display.setTransformation(new Transformation(translation, rotation, new Vector3f((Vector3fc)part.size), new Quaternionf()));
@@ -289,9 +318,78 @@ public final class SpeciesModels {
         }
     }
 
-    private static Quaternionf swingRotation(Part part, double seconds) {
+    private Vector3f offset(String path, float x, float y, float z) {
+        List<Double> values = this.plugin.getConfig().getDoubleList(path);
+        if (values.size() == 3) {
+            return new Vector3f(values.get(0).floatValue(), values.get(1).floatValue(), values.get(2).floatValue());
+        }
+        return new Vector3f(x, y, z);
+    }
+
+    private static Quaternionf swingRotation(Part part, double seconds, Motion motion) {
         float angle = part.swing == 0.0f ? 0.0f : (float)Math.toRadians((double)part.swing * Math.sin(seconds / (double)part.period * Math.PI * 2.0 + (double)part.phase));
-        return new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
+        if (part.follow == 0.0f) {
+            return new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
+        }
+        // 'follow': the part also reacts to how the body moves (turning/strafing sway it sideways,
+        // running and jumping straighten or drop it); every joint adds a little, so the tip moves most
+        angle += (float)Math.toRadians((double)(part.follow * motion.lateral));
+        Quaternionf sway = new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
+        return new Quaternionf().rotationX((float)Math.toRadians((double)(part.follow * motion.lift))).mul((Quaternionfc)sway);
+    }
+
+    private static float wrapDegrees(float degrees) {
+        float wrapped = degrees % 360.0f;
+        if (wrapped >= 180.0f) {
+            wrapped -= 360.0f;
+        }
+        if (wrapped < -180.0f) {
+            wrapped += 360.0f;
+        }
+        return wrapped;
+    }
+
+    private static float clamp(float value, float limit) {
+        return Math.max(-limit, Math.min(limit, value));
+    }
+
+    /** Smoothed body motion (turning, sideways/forward speed, vertical speed) that drives 'follow' parts. */
+    private static final class Motion {
+        boolean ready;
+        float lastYaw;
+        double lastX;
+        double lastY;
+        double lastZ;
+        float lateral;
+        float lift;
+        float pose;
+
+        void update(Player player, float bodyYaw) {
+            Location location = player.getLocation();
+            if (this.ready) {
+                float turn = SpeciesModels.wrapDegrees(bodyYaw - this.lastYaw);
+                double dx = location.getX() - this.lastX;
+                double dz = location.getZ() - this.lastZ;
+                double dy = location.getY() - this.lastY;
+                if (dx * dx + dz * dz > 16.0) {
+                    dx = 0.0;
+                    dz = 0.0;
+                    dy = 0.0;
+                }
+                double yaw = Math.toRadians(bodyYaw);
+                float forward = (float)(dx * -Math.sin(yaw) + dz * Math.cos(yaw));
+                float left = (float)(dx * Math.cos(yaw) + dz * Math.sin(yaw));
+                float targetLateral = SpeciesModels.clamp(turn, 25.0f) - SpeciesModels.clamp(left * 100.0f, 25.0f);
+                float targetLift = SpeciesModels.clamp(-(forward * 60.0f + (float)dy * 40.0f), 25.0f);
+                this.lateral += (targetLateral - this.lateral) * 0.3f;
+                this.lift += (targetLift - this.lift) * 0.3f;
+            }
+            this.ready = true;
+            this.lastYaw = bodyYaw;
+            this.lastX = location.getX();
+            this.lastY = location.getY();
+            this.lastZ = location.getZ();
+        }
     }
 
     public void shutdown() {
@@ -321,6 +419,9 @@ public final class SpeciesModels {
         Part parent;
         boolean animated;
         boolean bright;
+        float follow;
+        float lastLook;
+        float lastBlend;
 
         private Part() {
         }
