@@ -1,0 +1,214 @@
+species:
+  polar_bear:
+    name: Polar Bear
+    color: AQUA
+    parts:
+      - {block: SNOW_BLOCK, attach: head, offset: [0.17, 0.53, -0.03], size: [0.115, 0.115, 0.07], pivot: [0.17, 0.45, -0.03], swing: 12, swing-axis: z, swing-seconds: 3, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.17, 0.53, -0.03], size: [0.115, 0.115, 0.07], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.222, 0.53, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.2068, 0.5668, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.17, 0.582, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.1332, 0.5668, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.118, 0.53, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.1332, 0.4932, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.17, 0.478, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [0.2068, 0.4932, 0.0175], size: [0.03, 0.03, 0.025], pivot: [0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 0, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.17, 0.53, -0.03], size: [0.115, 0.115, 0.07], pivot: [-0.17, 0.45, -0.03], swing: 12, swing-axis: z, swing-seconds: 3, phase: 3.1, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.17, 0.53, -0.03], size: [0.115, 0.115, 0.07], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.118, 0.53, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.1332, 0.5668, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.17, 0.582, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.2068, 0.5668, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.222, 0.53, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.2068, 0.4932, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.17, 0.478, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 0], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: head, offset: [-0.1332, 0.4932, 0.0175], size: [0.03, 0.03, 0.025], pivot: [-0.17, 0.45, -0.03], rot: [0, 0, 45], parent: 10, bright: true}
+      - {block: SNOW_BLOCK, attach: body, offset: [0, 0.8, -0.18], size: [0.095, 0.095, 0.095], pivot: [0, 0.78, -0.12], swing: 8, swing-axis: y, swing-seconds: 2.5, bright: true}
+      - {block: SNOW_BLOCK, attach: body, offset: [0, 0.8, -0.18], size: [0.095, 0.095, 0.095], pivot: [0, 0.78, -0.12], rot: [0, 45, 0], parent: 20, bright: true}
+      - {block: SNOW_BLOCK, attach: body, offset: [0, 0.8, -0.18], size: [0.095, 0.095, 0.095], pivot: [0, 0.78, -0.12], rot: [45, 0, 0], parent: 20, bright: true}
+      - {block: SNOW_BLOCK, attach: body, offset: [0, 0.8, -0.18], size: [0.095, 0.095, 0.095], pivot: [0, 0.78, -0.12], rot: [0, 0, 45], parent: 20, bright: true}
+      - {block: SNOW_BLOCK, attach: body, offset: [0, 0.8, -0.245], size: [0.05, 0.05, 0.04], pivot: [0, 0.78, -0.12], rot: [0, 0, 45], parent: 20, bright: true}
+    description: A powerful bear adapted to the cold.
+    sounds:
+      hurt: ENTITY_POLAR_BEAR_HURT
+      death: ENTITY_POLAR_BEAR_DEATH
+      volume: 1.0
+      pitch: 1.0
+    freeze-immune: true
+    melee-multiplier: 1.3
+    fall-multiplier: 1.0
+    heat:
+      enabled: true
+      temperature: 1.0
+      damage: 1.0
+      interval-seconds: 5
+    passive-effects: []
+    land-effects: []
+    water-effects: []
+    primary:
+      name: Bear Rage
+      type: rage
+      duration-seconds: 8
+      cooldown-seconds: 45
+      amplifier: 1
+    secondary:
+      name: Winter Endurance
+      type: endurance
+      duration-seconds: 12
+      cooldown-seconds: 60
+      amplifier: 0
+  turtle:
+    name: Turtle
+    color: GREEN
+    parts:
+      - {block: BROWN_TERRACOTTA, attach: body, offset: [0, 1.08, -0.147], size: [0.62, 0.6, 0.06]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [-0.2, 1.08, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [-0.2, 1.08, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [-0.1, 0.98, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [-0.1, 0.98, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [-0.1, 1.18, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [-0.1, 1.18, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0, 0.88, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [0, 0.88, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0, 1.08, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [0, 1.08, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0, 1.28, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [0, 1.28, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.1, 0.98, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [0.1, 0.98, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.1, 1.18, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [0.1, 1.18, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.2, 1.08, -0.197], size: [0.125, 0.125, 0.04], rot: [0, 0, 45]}
+      - {block: MOSS_BLOCK, attach: body, offset: [0.2, 1.08, -0.232], size: [0.07, 0.07, 0.03], rot: [0, 0, 45]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0, 0.6863, -0.1495], size: [0.075, 0.075, 0.065], pivot: [0, 0.7, -0.12], rot: [155, 0, 0], swing: 7, swing-axis: [0, -0.9063, 0.4226], swing-seconds: 3.8}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0, 0.6626, -0.1935], size: [0.06, 0.06, 0.065], pivot: [0, 0.6789, -0.1653], rot: [150, 0, 0], swing: 7, swing-axis: [0, -0.866, 0.5], swing-seconds: 3.8, phase: 0.5, parent: 19}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0, 0.6352, -0.2352], size: [0.05, 0.05, 0.065], pivot: [0, 0.6539, -0.2086], rot: [145, 0, 0], swing: 7, swing-axis: [0, -0.8192, 0.5736], swing-seconds: 3.8, phase: 1, parent: 20}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0, 0.6043, -0.2745], size: [0.038, 0.038, 0.065], pivot: [0, 0.6252, -0.2496], rot: [140, 0, 0], swing: 7, swing-axis: [0, -0.766, 0.6428], swing-seconds: 3.8, phase: 1.5, parent: 21}
+    description: A resilient creature at home in the water.
+    sounds:
+      hurt: ENTITY_TURTLE_HURT
+      death: ENTITY_TURTLE_DEATH
+      volume: 1.0
+      pitch: 1.0
+    melee-multiplier: 1.0
+    fall-multiplier: 0.5
+    passive-effects:
+      - WATER_BREATHING:0
+    land-effects:
+      - SLOWNESS:0
+    water-effects:
+      - DOLPHINS_GRACE:0
+    primary:
+      name: Shell Defense
+      type: defense
+      duration-seconds: 8
+      cooldown-seconds: 40
+      amplifier: 1
+    secondary:
+      name: Water Dash
+      type: water_dash
+      power: 1.6
+      cooldown-seconds: 20
+  enderman:
+    name: Enderman
+    color: LIGHT_PURPLE
+    ambient-particle: PORTAL
+    description: A swift wanderer touched by the void.
+    sounds:
+      hurt: ENTITY_ENDERMAN_HURT
+      death: ENTITY_ENDERMAN_DEATH
+      volume: 1.0
+      pitch: 1.0
+    melee-multiplier: 1.0
+    fall-multiplier: 0.0
+    water-weakness:
+      enabled: true
+      damage: 1.0
+      interval-seconds: 3
+    passive-effects:
+      - SPEED:0
+      - NIGHT_VISION:0
+    land-effects: []
+    water-effects: []
+    primary:
+      name: Teleport
+      type: teleport
+      range: 12
+      cooldown-seconds: 20
+    secondary:
+      name: Void Shift
+      type: void_shift
+      duration-seconds: 6
+      cooldown-seconds: 40
+      amplifier: 1
+  cat:
+    name: Cat
+    color: GOLD
+    parts:
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.489, 0], size: [0.16, 0.042, 0.055], pivot: [0.15, 0.45, 0], swing: 9, swing-axis: z, swing-seconds: 2.6}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.158, 0.527, 0], size: [0.135, 0.042, 0.055], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.166, 0.565, 0], size: [0.11, 0.042, 0.055], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.174, 0.603, 0], size: [0.085, 0.042, 0.055], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.182, 0.641, 0], size: [0.06, 0.042, 0.055], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: PINK_CONCRETE, attach: head, offset: [0.15, 0.504, 0.03], size: [0.1, 0.042, 0.02], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: PINK_CONCRETE, attach: head, offset: [0.158, 0.542, 0.03], size: [0.075, 0.042, 0.02], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: PINK_CONCRETE, attach: head, offset: [0.166, 0.58, 0.03], size: [0.05, 0.042, 0.02], pivot: [0.15, 0.45, 0], parent: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.19, 0.678, 0], size: [0.04, 0.04, 0.045], pivot: [0.19, 0.658, 0], rot: [0, 0, 45], swing: 7, swing-axis: z, swing-seconds: 2.6, phase: 0.9, parent: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.489, 0], size: [0.16, 0.042, 0.055], pivot: [-0.15, 0.45, 0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 2.4}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.158, 0.527, 0], size: [0.135, 0.042, 0.055], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.166, 0.565, 0], size: [0.11, 0.042, 0.055], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.174, 0.603, 0], size: [0.085, 0.042, 0.055], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.182, 0.641, 0], size: [0.06, 0.042, 0.055], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: PINK_CONCRETE, attach: head, offset: [-0.15, 0.504, 0.03], size: [0.1, 0.042, 0.02], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: PINK_CONCRETE, attach: head, offset: [-0.158, 0.542, 0.03], size: [0.075, 0.042, 0.02], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: PINK_CONCRETE, attach: head, offset: [-0.166, 0.58, 0.03], size: [0.05, 0.042, 0.02], pivot: [-0.15, 0.45, 0], parent: 9}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.19, 0.678, 0], size: [0.04, 0.04, 0.045], pivot: [-0.19, 0.658, 0], rot: [0, 0, 45], swing: 7, swing-axis: z, swing-seconds: 2.6, phase: 3.3, parent: 9}
+      - {block: WHITE_CONCRETE, attach: head, offset: [0.36, 0.17, 0.17], size: [0.18, 0.008, 0.008], rot: [0, 10, 9]}
+      - {block: WHITE_CONCRETE, attach: head, offset: [0.36, 0.125, 0.17], size: [0.18, 0.008, 0.008], rot: [0, 10, 0]}
+      - {block: WHITE_CONCRETE, attach: head, offset: [0.36, 0.08, 0.17], size: [0.18, 0.008, 0.008], rot: [0, 10, -9]}
+      - {block: WHITE_CONCRETE, attach: head, offset: [-0.36, 0.17, 0.17], size: [0.18, 0.008, 0.008], rot: [0, -10, -9]}
+      - {block: WHITE_CONCRETE, attach: head, offset: [-0.36, 0.125, 0.17], size: [0.18, 0.008, 0.008], rot: [0, -10, 0]}
+      - {block: WHITE_CONCRETE, attach: head, offset: [-0.36, 0.08, 0.17], size: [0.18, 0.008, 0.008], rot: [0, -10, 9]}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 0.8122, -0.1486], size: [0.08, 0.08, 0.0715], pivot: [0, 0.8, -0.115], rot: [-160, 0, 0], swing: 3, swing-axis: [0, -0.9397, -0.342], swing-seconds: 3.4}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 0.838, -0.1968], size: [0.0775, 0.0775, 0.0715], pivot: [0, 0.8188, -0.1667], rot: [-147.5174, 0, 0], swing: 3, swing-axis: [0, -0.8436, -0.537], swing-seconds: 3.4, phase: 0.38, parent: 24}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 0.8721, -0.2398], size: [0.0749, 0.0749, 0.0715], pivot: [0, 0.8483, -0.2131], rot: [-138.2665, 0, 0], swing: 3, swing-axis: [0, -0.7462, -0.6657], swing-seconds: 3.4, phase: 0.76, parent: 25}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 0.9124, -0.2771], size: [0.0724, 0.0724, 0.0715], pivot: [0, 0.885, -0.2541], rot: [-129.9391, 0, 0], swing: 3, swing-axis: [0, -0.642, -0.7667], swing-seconds: 3.4, phase: 1.14, parent: 26}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 0.9574, -0.3085], size: [0.0698, 0.0698, 0.0715], pivot: [0, 0.9271, -0.2894], rot: [-122.1599, 0, 0], swing: 3, swing-axis: [0, -0.5323, -0.8466], swing-seconds: 3.4, phase: 1.52, parent: 27}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 1.0062, -0.3337], size: [0.0673, 0.0673, 0.0715], pivot: [0, 0.9737, -0.3187], rot: [-114.7644, 0, 0], swing: 3, swing-axis: [0, -0.4189, -0.908], swing-seconds: 3.4, phase: 1.9, parent: 28}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 1.0577, -0.3526], size: [0.0647, 0.0647, 0.0715], pivot: [0, 1.0236, -0.3417], rot: [-107.661, 0, 0], swing: 3, swing-axis: [0, -0.3034, -0.9529], swing-seconds: 3.4, phase: 2.28, parent: 29}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 1.1112, -0.3651], size: [0.0622, 0.0622, 0.0715], pivot: [0, 1.076, -0.3584], rot: [-100.7916, 0, 0], swing: 3, swing-axis: [0, -0.1872, -0.9823], swing-seconds: 3.4, phase: 2.66, parent: 30}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0, 1.1657, -0.3713], size: [0.0596, 0.0596, 0.0715], pivot: [0, 1.1301, -0.3687], rot: [-94.1165, 0, 0], swing: 3, swing-axis: [0, -0.0718, -0.9974], swing-seconds: 3.4, phase: 3.04, parent: 31}
+      - {block: GRAY_CONCRETE, attach: body, offset: [0, 1.2206, -0.3712], size: [0.0571, 0.0571, 0.0715], pivot: [0, 1.1849, -0.3727], rot: [-87.6066, 0, 0], swing: 3, swing-axis: [0, 0.0418, -0.9991], swing-seconds: 3.4, phase: 3.42, parent: 32}
+      - {block: GRAY_CONCRETE, attach: body, offset: [0, 1.2752, -0.3649], size: [0.0545, 0.0545, 0.0715], pivot: [0, 1.2399, -0.3704], rot: [-81.2402, 0, 0], swing: 3, swing-axis: [0, 0.1523, -0.9883], swing-seconds: 3.4, phase: 3.8, parent: 33}
+      - {block: GRAY_CONCRETE, attach: body, offset: [0, 1.3288, -0.3528], size: [0.052, 0.052, 0.0715], pivot: [0, 1.2942, -0.362], rot: [-75, 0, 0], swing: 3, swing-axis: [0, 0.2588, -0.9659], swing-seconds: 3.4, phase: 4.18, parent: 34}
+    description: A nimble hunter with quick reflexes.
+    sounds:
+      hurt: ENTITY_CAT_HURT
+      death: ENTITY_CAT_HURT
+      volume: 1.0
+      pitch: 1.0
+    melee-multiplier: 1.0
+    fall-multiplier: 0.35
+    repel-creepers: true
+    climb:
+      enabled: true
+      speed: 0.18
+      blocks:
+        - STONE
+        - COBBLESTONE
+        - OAK_LOG
+    passive-effects:
+      - SPEED:0
+    land-effects: []
+    water-effects: []
+    primary:
+      name: Pounce
+      type: pounce
+      power: 1.2
+      cooldown-seconds: 15
+    secondary:
+      name: Cat Reflexes
+      type: reflexes
+      duration-seconds: 6
+      cooldown-seconds: 35
+      amplifier: 1

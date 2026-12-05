@@ -34,6 +34,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
@@ -107,13 +108,28 @@ public final class SpeciesModels {
             return;
         }
         ArrayList<Part> parts = new ArrayList<Part>();
+        Part[] byIndex = new Part[entries.size()];
         Location start = player.getLocation();
+        int index = -1;
         for (Map<?, ?> entry : entries) {
+            ++index;
             Part part = this.parse(entry);
             if (part == null) {
                 this.plugin.getLogger().warning("Skipped an invalid entry in 'parts' for " + definition.getName() + ".");
                 continue;
             }
+            Object parentValue = entry.get("parent");
+            if (parentValue instanceof Number) {
+                int parentIndex = ((Number)parentValue).intValue();
+                if (parentIndex >= 0 && parentIndex < index && byIndex[parentIndex] != null) {
+                    part.parent = byIndex[parentIndex];
+                } else {
+                    this.plugin.getLogger().warning("Part " + index + " of " + definition.getName() + " has an invalid 'parent' (must be an earlier part).");
+                }
+            }
+            part.animated = part.swing != 0.0f || part.parent != null && part.parent.animated;
+            byIndex[index] = part;
+            boolean bright = part.bright;
             Material material = Compat.material(String.valueOf(entry.get("block"))).orElse(null);
             part.display = (BlockDisplay)start.getWorld().spawn(start, BlockDisplay.class, display -> {
                 display.setBlock(material.createBlockData());
@@ -121,6 +137,9 @@ public final class SpeciesModels {
                 display.setGravity(false);
                 display.setInterpolationDuration(2);
                 display.setViewRange(1.0f);
+                if (bright) {
+                    display.setBrightness(new Display.Brightness(15, 15));
+                }
             });
             if (!player.addPassenger((Entity)part.display)) {
                 part.display.remove();
@@ -147,10 +166,21 @@ public final class SpeciesModels {
         part.swing = SpeciesModels.num(entry.get("swing"), 0.0f);
         part.period = Math.max(0.2f, SpeciesModels.num(entry.get("swing-seconds"), 3.0f));
         part.phase = SpeciesModels.num(entry.get("phase"), 0.0f);
-        String axis = String.valueOf(entry.get("swing-axis")).toLowerCase(Locale.ROOT);
-        part.axisX = axis.equals("x") ? 1.0f : 0.0f;
-        part.axisY = axis.equals("y") ? 1.0f : 0.0f;
-        part.axisZ = !axis.equals("x") && !axis.equals("y") ? 1.0f : 0.0f;
+        Vector3f rot = SpeciesModels.vec(entry.get("rot"), new Vector3f());
+        part.staticRot = new Quaternionf().rotationYXZ((float)Math.toRadians((double)rot.y), (float)Math.toRadians((double)rot.x), (float)Math.toRadians((double)rot.z));
+        part.bright = Boolean.TRUE.equals(entry.get("bright"));
+        Vector3f custom = SpeciesModels.vec(entry.get("swing-axis"), null);
+        if (custom != null && custom.lengthSquared() > 1.0E-6f) {
+            custom.normalize();
+            part.axisX = custom.x;
+            part.axisY = custom.y;
+            part.axisZ = custom.z;
+        } else {
+            String axis = String.valueOf(entry.get("swing-axis")).toLowerCase(Locale.ROOT);
+            part.axisX = axis.equals("x") ? 1.0f : 0.0f;
+            part.axisY = axis.equals("y") ? 1.0f : 0.0f;
+            part.axisZ = !axis.equals("x") && !axis.equals("y") ? 1.0f : 0.0f;
+        }
         return part;
     }
 
@@ -222,14 +252,22 @@ public final class SpeciesModels {
                 part.display.setRotation(part.head ? headYaw : body, 0.0f);
                 boolean pitchChanged = part.head && Math.abs(headPitch - part.lastPitch) > 0.5f;
                 boolean poseChanged = sneaking != part.lastSneak || Math.abs(ride - part.lastRide) > 0.02f;
-                if (part.swing == 0.0f && part.applied && !pitchChanged && !poseChanged) continue;
-                float angle = part.swing == 0.0f ? 0.0f : (float)Math.toRadians((double)part.swing * Math.sin(seconds / (double)part.period * Math.PI * 2.0 + (double)part.phase));
-                Quaternionf rotation = new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
+                if (!part.animated && part.applied && !pitchChanged && !poseChanged) continue;
+                Quaternionf swingRot = SpeciesModels.swingRotation(part, seconds);
                 float shift = (part.head ? 1.4f : 0.0f) - ride;
                 Vector3f center = new Vector3f(part.center.x, part.center.y + shift, part.center.z);
                 Vector3f pivot = new Vector3f(part.pivot.x, part.pivot.y + shift, part.pivot.z);
-                Vector3f corner = new Vector3f((Vector3fc)center).sub(part.size.x / 2.0f, part.size.y / 2.0f, part.size.z / 2.0f);
-                Vector3f translation = new Vector3f((Vector3fc)corner).sub((Vector3fc)pivot).rotate((Quaternionfc)rotation).add((Vector3fc)pivot);
+                // the cube is rotated about its own centre by 'rot', then swung about its pivot
+                Vector3f half = new Vector3f(part.size).mul(0.5f).rotate((Quaternionfc)part.staticRot);
+                Vector3f translation = new Vector3f((Vector3fc)center).sub((Vector3fc)half).sub((Vector3fc)pivot).rotate((Quaternionfc)swingRot).add((Vector3fc)pivot);
+                Quaternionf rotation = new Quaternionf((Quaternionfc)swingRot).mul((Quaternionfc)part.staticRot);
+                // follow every parent joint (nearest first), so chains such as the tail bend smoothly
+                for (Part ancestor = part.parent; ancestor != null; ancestor = ancestor.parent) {
+                    Quaternionf ancestorRot = SpeciesModels.swingRotation(ancestor, seconds);
+                    Vector3f ancestorPivot = new Vector3f(ancestor.pivot.x, ancestor.pivot.y + shift, ancestor.pivot.z);
+                    translation.sub((Vector3fc)ancestorPivot).rotate((Quaternionfc)ancestorRot).add((Vector3fc)ancestorPivot);
+                    rotation = new Quaternionf((Quaternionfc)ancestorRot).mul((Quaternionfc)rotation);
+                }
                 if (part.head) {
                     // Tilt the ear around the neck by the player's pitch, then lower it when crouching.
                     Vector3f neck = new Vector3f(0.0f, shift, 0.0f);
@@ -237,7 +275,7 @@ public final class SpeciesModels {
                     rotation = new Quaternionf((Quaternionfc)pitchRot).mul((Quaternionfc)rotation);
                     part.lastPitch = headPitch;
                 } else if (sneaking) {
-                    // Lean body parts (tail) forward around the shoulders, then lower them, like the vanilla crouch pose.
+                    // Lean body parts forward around the shoulders, then lower them, like the vanilla crouch pose.
                     Vector3f shoulder = new Vector3f(0.0f, 1.4f - ride, 0.0f);
                     translation.sub((Vector3fc)shoulder).rotate((Quaternionfc)tiltRot).add((Vector3fc)shoulder).sub(0.0f, bodyDrop, 0.0f);
                     rotation = new Quaternionf((Quaternionfc)tiltRot).mul((Quaternionfc)rotation);
@@ -249,6 +287,11 @@ public final class SpeciesModels {
                 part.applied = true;
             }
         }
+    }
+
+    private static Quaternionf swingRotation(Part part, double seconds) {
+        float angle = part.swing == 0.0f ? 0.0f : (float)Math.toRadians((double)part.swing * Math.sin(seconds / (double)part.period * Math.PI * 2.0 + (double)part.phase));
+        return new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
     }
 
     public void shutdown() {
@@ -274,6 +317,10 @@ public final class SpeciesModels {
         float lastPitch;
         float lastRide;
         boolean lastSneak;
+        Quaternionf staticRot = new Quaternionf();
+        Part parent;
+        boolean animated;
+        boolean bright;
 
         private Part() {
         }
