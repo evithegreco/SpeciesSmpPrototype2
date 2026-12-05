@@ -3,9 +3,12 @@ species:
     name: Polar Bear
     color: AQUA
     parts:
-      - {block: WHITE_CONCRETE, attach: head, offset: [0.17, 0.56, 0.0], size: [0.16, 0.16, 0.08], swing: 14, swing-axis: z, swing-seconds: 3}
-      - {block: WHITE_CONCRETE, attach: head, offset: [-0.17, 0.56, 0.0], size: [0.16, 0.16, 0.08], swing: 14, swing-axis: z, swing-seconds: 3, phase: 3.1}
-      - {block: WHITE_CONCRETE, attach: body, offset: [0.0, 0.8, -0.19], size: [0.1, 0.1, 0.12]}
+      - {block: WHITE_CONCRETE, attach: head, offset: [0.16, 0.52, -0.02], size: [0.16, 0.16, 0.07], pivot: [0.16, 0.44, -0.02], swing: 12, swing-axis: z, swing-seconds: 3, phase: 0}
+      - {block: PINK_TERRACOTTA, attach: head, offset: [0.16, 0.51, 0.02], size: [0.09, 0.1, 0.03], pivot: [0.16, 0.44, -0.02], swing: 12, swing-axis: z, swing-seconds: 3, phase: 0}
+      - {block: WHITE_CONCRETE, attach: head, offset: [-0.16, 0.52, -0.02], size: [0.16, 0.16, 0.07], pivot: [-0.16, 0.44, -0.02], swing: 12, swing-axis: z, swing-seconds: 3, phase: 3.1}
+      - {block: PINK_TERRACOTTA, attach: head, offset: [-0.16, 0.51, 0.02], size: [0.09, 0.1, 0.03], pivot: [-0.16, 0.44, -0.02], swing: 12, swing-axis: z, swing-seconds: 3, phase: 3.1}
+      - {block: WHITE_CONCRETE, attach: body, offset: [0.0, 0.78, -0.17], size: [0.13, 0.13, 0.09], pivot: [0.0, 0.78, -0.12], swing: 8, swing-axis: y, swing-seconds: 2.5}
+      - {block: WHITE_WOOL, attach: body, offset: [0.0, 0.8, -0.235], size: [0.09, 0.09, 0.05], pivot: [0.0, 0.78, -0.12], swing: 8, swing-axis: y, swing-seconds: 2.5}
     description: A powerful bear adapted to the cold.
     sounds:
       hurt: ENTITY_POLAR_BEAR_HURT
@@ -39,9 +42,14 @@ species:
     name: Turtle
     color: GREEN
     parts:
-      - {block: GREEN_CONCRETE, attach: body, offset: [0.0, 1.12, -0.185], size: [0.6, 0.6, 0.12]}
-      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.0, 1.12, -0.285], size: [0.44, 0.44, 0.08]}
-      - {block: GREEN_CONCRETE, attach: body, offset: [0.0, 0.72, -0.185], size: [0.06, 0.06, 0.12], swing: 10, swing-axis: y, swing-seconds: 4, pivot: [0.0, 0.72, -0.125]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.0, 1.08, -0.19], size: [0.62, 0.6, 0.1]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0.14, 0.9, -0.255], size: [0.24, 0.15, 0.04]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0.14, 1.08, -0.255], size: [0.24, 0.15, 0.04]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0.14, 1.26, -0.255], size: [0.24, 0.15, 0.04]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [-0.14, 0.9, -0.255], size: [0.24, 0.15, 0.04]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [-0.14, 1.08, -0.255], size: [0.24, 0.15, 0.04]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [-0.14, 1.26, -0.255], size: [0.24, 0.15, 0.04]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.0, 0.66, -0.17], size: [0.05, 0.06, 0.1], pivot: [0.0, 0.66, -0.12], swing: 10, swing-axis: y, swing-seconds: 4}
     description: A resilient creature at home in the water.
     sounds:
       hurt: ENTITY_TURTLE_HURT
@@ -103,12 +111,19 @@ species:
     name: Cat
     color: GOLD
     parts:
-      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.54, 0.0], size: [0.14, 0.12, 0.06], swing: 12, swing-axis: z, swing-seconds: 2.5, pivot: [0.15, 0.48, 0.0]}
-      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.65, 0.0], size: [0.07, 0.1, 0.05], swing: 12, swing-axis: z, swing-seconds: 2.5, pivot: [0.15, 0.48, 0.0]}
-      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.54, 0.0], size: [0.14, 0.12, 0.06], swing: 12, swing-axis: z, swing-seconds: 2.5, phase: 3.1, pivot: [-0.15, 0.48, 0.0]}
-      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.65, 0.0], size: [0.07, 0.1, 0.05], swing: 12, swing-axis: z, swing-seconds: 2.5, phase: 3.1, pivot: [-0.15, 0.48, 0.0]}
-      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.8, -0.275], size: [0.08, 0.08, 0.3], swing: 18, swing-axis: y, swing-seconds: 2.5, pivot: [0.0, 0.8, -0.125]}
-      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.91, -0.385], size: [0.08, 0.3, 0.08], swing: 18, swing-axis: y, swing-seconds: 2.5, pivot: [0.0, 0.8, -0.125]}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.5, 0.0], size: [0.15, 0.1, 0.06], pivot: [0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.58, 0.0], size: [0.1, 0.08, 0.05], pivot: [0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.645, 0.0], size: [0.05, 0.07, 0.04], pivot: [0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 0}
+      - {block: PINK_CONCRETE, attach: head, offset: [0.15, 0.53, 0.03], size: [0.08, 0.09, 0.02], pivot: [0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 0}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.5, 0.0], size: [0.15, 0.1, 0.06], pivot: [-0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 2.4}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.58, 0.0], size: [0.1, 0.08, 0.05], pivot: [-0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 2.4}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.645, 0.0], size: [0.05, 0.07, 0.04], pivot: [-0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 2.4}
+      - {block: PINK_CONCRETE, attach: head, offset: [-0.15, 0.53, 0.03], size: [0.08, 0.09, 0.02], pivot: [-0.15, 0.45, 0.0], swing: 9, swing-axis: z, swing-seconds: 2.6, phase: 2.4}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.78, -0.2], size: [0.07, 0.07, 0.14], pivot: [0.0, 0.78, -0.13], swing: 10, swing-axis: y, swing-seconds: 3}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.78, -0.33], size: [0.07, 0.07, 0.14], pivot: [0.0, 0.78, -0.13], swing: 10, swing-axis: y, swing-seconds: 3}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.9, -0.4], size: [0.07, 0.2, 0.07], pivot: [0.0, 0.78, -0.13], swing: 10, swing-axis: y, swing-seconds: 3}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 1.1, -0.4], size: [0.07, 0.2, 0.07], pivot: [0.0, 0.78, -0.13], swing: 10, swing-axis: y, swing-seconds: 3}
+      - {block: GRAY_CONCRETE, attach: body, offset: [0.0, 1.24, -0.4], size: [0.07, 0.08, 0.07], pivot: [0.0, 0.78, -0.13], swing: 10, swing-axis: y, swing-seconds: 3}
     description: A nimble hunter with quick reflexes.
     sounds:
       hurt: ENTITY_CAT_HURT
