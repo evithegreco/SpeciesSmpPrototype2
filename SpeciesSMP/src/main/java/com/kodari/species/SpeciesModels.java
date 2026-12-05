@@ -97,7 +97,7 @@ public final class SpeciesModels {
                 display.setBlock(material.createBlockData());
                 display.setPersistent(false);
                 display.setGravity(false);
-                display.setTeleportDuration(2);
+                display.setTeleportDuration(1);
                 display.setInterpolationDuration(2);
                 display.setViewRange(1.0f);
             });
