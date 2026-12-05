@@ -210,8 +210,8 @@ public final class SpeciesModels {
             float headYaw = player.getLocation().getYaw();
             float headPitch = player.getLocation().getPitch();
             float body = SpeciesModels.bodyYaw(player);
-            // real height of the ride point above the feet (it drops when crouching)
-            float ride = SpeciesModels.measureRide(player, parts, configRide);
+            // ride point follows the hitbox height (1.8 standing, 1.5 crouching); fixed values, so no jitter while moving
+            float ride = Math.max(0.5f, configRide + ((float)player.getHeight() - 1.8f));
             boolean sneaking = player.isSneaking() && !player.isGliding() && !player.isSwimming();
             float bodyDrop = sneaking ? (float)this.plugin.getConfig().getDouble("sneak.body-drop", 0.31) : 0.0f;
             float headDrop = sneaking ? (float)this.plugin.getConfig().getDouble("sneak.head-drop", 0.37) : 0.0f;
@@ -249,17 +249,6 @@ public final class SpeciesModels {
                 part.applied = true;
             }
         }
-    }
-
-    private static float measureRide(Player player, List<Part> parts, float fallback) {
-        for (Part part : parts) {
-            if (part.display == null || !part.display.isValid()) continue;
-            float measured = (float)(part.display.getLocation().getY() - player.getLocation().getY());
-            if (measured > 0.5f && measured < 3.0f) {
-                return measured;
-            }
-        }
-        return fallback;
     }
 
     public void shutdown() {
