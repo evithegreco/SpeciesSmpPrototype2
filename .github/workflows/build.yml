@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: FOLDER
+        working-directory: SpeciesSMP
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -17,9 +17,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-          build-root-directory: FOLDER
+          build-root-directory: SpeciesSMP
       - run: gradle build
       - uses: actions/upload-artifact@v4
         with:
           name: SpeciesSMP-jar
-          path: FOLDER/build/libs/*.jar
+          path: SpeciesSMP/build/libs/*.jar
