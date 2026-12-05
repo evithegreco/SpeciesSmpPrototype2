@@ -102,13 +102,13 @@ public final class SpeciesModels {
         if (definition == null) {
             return;
         }
-        List entries = definition.getMapList("parts");
+        List<Map<?, ?>> entries = definition.getMapList("parts");
         if (entries.isEmpty()) {
             return;
         }
         ArrayList<Part> parts = new ArrayList<Part>();
         Location start = player.getLocation();
-        for (Map entry : entries) {
+        for (Map<?, ?> entry : entries) {
             Part part = this.parse(entry);
             if (part == null) {
                 this.plugin.getLogger().warning("Skipped an invalid entry in 'parts' for " + definition.getName() + ".");
