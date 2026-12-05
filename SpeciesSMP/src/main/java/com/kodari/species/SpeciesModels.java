@@ -1,16 +1,27 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  org.bukkit.Bukkit
+ *  org.bukkit.Location
+ *  org.bukkit.Material
+ *  org.bukkit.configuration.ConfigurationSection
+ *  org.bukkit.entity.BlockDisplay
+ *  org.bukkit.entity.Entity
+ *  org.bukkit.entity.Player
+ *  org.bukkit.potion.PotionEffectType
+ *  org.bukkit.util.Transformation
+ *  org.joml.Quaternionf
+ *  org.joml.Quaternionfc
+ *  org.joml.Vector3f
+ *  org.joml.Vector3fc
+ */
 package com.kodari.species;
 
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.util.Transformation;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
-
+import com.kodari.species.Cinematics;
+import com.kodari.species.Compat;
+import com.kodari.species.SpeciesPlugin;
+import com.kodari.species.Storage;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,29 +29,27 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
-/**
- * Draws species ears, tails and shells with vanilla block display entities.
- * No resource pack and no extra plugins are needed.
- */
 public final class SpeciesModels {
-    /** Height (relative to the player's feet) that head parts are measured from. */
     private static final float NECK = 1.4f;
-    private static final Method BODY_YAW = findBodyYaw();
-
-    private static final class Part {
-        BlockDisplay display;
-        boolean head;
-        Vector3f center, size, pivot;
-        float axisX, axisY, axisZ;
-        float swing, period, phase;
-        boolean applied;
-    }
-
+    private static final Method BODY_YAW = SpeciesModels.findBodyYaw();
     private final SpeciesPlugin plugin;
     private final Storage storage;
     private final Cinematics cinematics;
-    private final Map<UUID, List<Part>> active = new HashMap<>();
+    private final Map<UUID, List<Part>> active = new HashMap<UUID, List<Part>>();
 
     public SpeciesModels(SpeciesPlugin plugin, Storage storage, Cinematics cinematics) {
         this.plugin = plugin;
@@ -50,8 +59,9 @@ public final class SpeciesModels {
 
     private static Method findBodyYaw() {
         try {
-            return Player.class.getMethod("getBodyYaw");
-        } catch (NoSuchMethodException ex) {
+            return Player.class.getMethod("getBodyYaw", new Class[0]);
+        }
+        catch (NoSuchMethodException ex) {
             return null;
         }
     }
@@ -59,125 +69,168 @@ public final class SpeciesModels {
     private static float bodyYaw(Player player) {
         if (BODY_YAW != null) {
             try {
-                return ((Number) BODY_YAW.invoke(player)).floatValue();
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // fall through
+                return ((Number)BODY_YAW.invoke((Object)player, new Object[0])).floatValue();
+            }
+            catch (ReflectiveOperationException | RuntimeException exception) {
+                // empty catch block
             }
         }
         return player.getLocation().getYaw();
     }
 
     public void remove(Player player) {
-        removeParts(player.getUniqueId());
+        this.removeParts(player.getUniqueId());
     }
 
     private void removeParts(UUID uuid) {
-        List<Part> parts = active.remove(uuid);
-        if (parts == null) return;
-        for (Part part : parts) if (part.display != null) part.display.remove();
+        List<Part> parts = this.active.remove(uuid);
+        if (parts == null) {
+            return;
+        }
+        for (Part part : parts) {
+            if (part.display == null) continue;
+            part.display.remove();
+        }
     }
 
     public void refresh(Player player) {
-        remove(player);
-        if (!player.isOnline() || player.isDead() || cinematics.active(player)
-                || !storage.completed(player.getUniqueId())) return;
-        ConfigurationSection definition = plugin.species(storage.speciesOf(player));
-        if (definition == null) return;
-        List<Map<?, ?>> entries = definition.getMapList("parts");
-        if (entries.isEmpty()) return;
-
-        List<Part> parts = new ArrayList<>();
+        this.remove(player);
+        if (!player.isOnline() || player.isDead() || this.cinematics.active(player) || !this.storage.completed(player.getUniqueId())) {
+            return;
+        }
+        ConfigurationSection definition = this.plugin.species(this.storage.speciesOf(player));
+        if (definition == null) {
+            return;
+        }
+        List entries = definition.getMapList("parts");
+        if (entries.isEmpty()) {
+            return;
+        }
+        ArrayList<Part> parts = new ArrayList<Part>();
         Location start = player.getLocation();
-        for (Map<?, ?> entry : entries) {
-            Part part = parse(entry);
+        for (Map entry : entries) {
+            Part part = this.parse(entry);
             if (part == null) {
-                plugin.getLogger().warning("Skipped an invalid entry in 'parts' for " + definition.getName() + ".");
+                this.plugin.getLogger().warning("Skipped an invalid entry in 'parts' for " + definition.getName() + ".");
                 continue;
             }
             Material material = Compat.material(String.valueOf(entry.get("block"))).orElse(null);
-            part.display = start.getWorld().spawn(start, BlockDisplay.class, display -> {
+            part.display = (BlockDisplay)start.getWorld().spawn(start, BlockDisplay.class, display -> {
                 display.setBlock(material.createBlockData());
                 display.setPersistent(false);
                 display.setGravity(false);
                 display.setInterpolationDuration(2);
                 display.setViewRange(1.0f);
             });
-            if (!player.addPassenger(part.display)) {
+            if (!player.addPassenger((Entity)part.display)) {
                 part.display.remove();
-                plugin.getLogger().warning("Could not attach a species part to " + player.getName() + ".");
+                this.plugin.getLogger().warning("Could not attach a species part to " + player.getName() + ".");
                 continue;
             }
             parts.add(part);
         }
-        if (!parts.isEmpty()) active.put(player.getUniqueId(), parts);
+        if (!parts.isEmpty()) {
+            this.active.put(player.getUniqueId(), parts);
+        }
     }
 
     private Part parse(Map<?, ?> entry) {
         Material material = Compat.material(String.valueOf(entry.get("block"))).orElse(null);
-        if (material == null || !material.isBlock()) return null;
+        if (material == null || !material.isBlock()) {
+            return null;
+        }
         Part part = new Part();
         part.head = "head".equalsIgnoreCase(String.valueOf(entry.get("attach")));
-        part.center = vec(entry.get("offset"), new Vector3f());
-        part.size = vec(entry.get("size"), new Vector3f(0.2f, 0.2f, 0.2f));
-        part.pivot = vec(entry.get("pivot"), new Vector3f(part.center.x, part.center.y - part.size.y / 2f, part.center.z));
-        part.swing = num(entry.get("swing"), 0f);
-        part.period = Math.max(0.2f, num(entry.get("swing-seconds"), 3f));
-        part.phase = num(entry.get("phase"), 0f);
+        part.center = SpeciesModels.vec(entry.get("offset"), new Vector3f());
+        part.size = SpeciesModels.vec(entry.get("size"), new Vector3f(0.2f, 0.2f, 0.2f));
+        part.pivot = SpeciesModels.vec(entry.get("pivot"), new Vector3f(part.center.x, part.center.y - part.size.y / 2.0f, part.center.z));
+        part.swing = SpeciesModels.num(entry.get("swing"), 0.0f);
+        part.period = Math.max(0.2f, SpeciesModels.num(entry.get("swing-seconds"), 3.0f));
+        part.phase = SpeciesModels.num(entry.get("phase"), 0.0f);
         String axis = String.valueOf(entry.get("swing-axis")).toLowerCase(Locale.ROOT);
-        part.axisX = axis.equals("x") ? 1 : 0;
-        part.axisY = axis.equals("y") ? 1 : 0;
-        part.axisZ = (!axis.equals("x") && !axis.equals("y")) ? 1 : 0;
+        part.axisX = axis.equals("x") ? 1.0f : 0.0f;
+        part.axisY = axis.equals("y") ? 1.0f : 0.0f;
+        part.axisZ = !axis.equals("x") && !axis.equals("y") ? 1.0f : 0.0f;
         return part;
     }
 
     private static Vector3f vec(Object value, Vector3f fallback) {
-        if (value instanceof List<?> list && list.size() == 3
-                && list.get(0) instanceof Number a && list.get(1) instanceof Number b && list.get(2) instanceof Number c) {
-            return new Vector3f(a.floatValue(), b.floatValue(), c.floatValue());
+        Object e;
+        List list;
+        if (value instanceof List && (list = (List)value).size() == 3 && (e = list.get(0)) instanceof Number) {
+            Number a = (Number)e;
+            e = list.get(1);
+            if (e instanceof Number) {
+                Number b = (Number)e;
+                e = list.get(2);
+                if (e instanceof Number) {
+                    Number c = (Number)e;
+                    return new Vector3f(a.floatValue(), b.floatValue(), c.floatValue());
+                }
+            }
         }
         return fallback;
     }
 
     private static float num(Object value, float fallback) {
-        return value instanceof Number number ? number.floatValue() : fallback;
+        float f;
+        if (value instanceof Number) {
+            Number number = (Number)value;
+            f = number.floatValue();
+        } else {
+            f = fallback;
+        }
+        return f;
     }
 
-    /** Called every tick. */
     public void tick() {
-        if (active.isEmpty()) return;
-        double seconds = (System.currentTimeMillis() % 1_000_000L) / 1000.0;
-        float ride = (float) plugin.getConfig().getDouble("ride-height", 1.8);
-        for (UUID uuid : new ArrayList<>(active.keySet())) {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player == null || !player.isOnline() || player.isDead() || cinematics.active(player)
-                    || player.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
-                removeParts(uuid);
+        if (this.active.isEmpty()) {
+            return;
+        }
+        double seconds = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
+        float ride = (float)this.plugin.getConfig().getDouble("ride-height", 1.8);
+        for (UUID uuid : new ArrayList<UUID>(this.active.keySet())) {
+            Player player = Bukkit.getPlayer((UUID)uuid);
+            if (player == null || !player.isOnline() || player.isDead() || this.cinematics.active(player) || player.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                this.removeParts(uuid);
                 continue;
             }
-            List<Part> parts = active.get(uuid);
+            List<Part> parts = this.active.get(uuid);
             if (parts == null) continue;
             boolean broken = false;
             for (Part part : parts) {
-                if (part.display == null || !part.display.isValid() || part.display.getVehicle() == null) { broken = true; break; }
+                if (part.display != null && part.display.isValid() && part.display.getVehicle() != null) continue;
+                broken = true;
+                break;
             }
             if (broken) {
-                refresh(player);
+                this.refresh(player);
                 continue;
             }
             float headYaw = player.getLocation().getYaw();
-            float body = bodyYaw(player);
+            float headPitch = player.getLocation().getPitch();
+            float body = SpeciesModels.bodyYaw(player);
+            Quaternionf pitchRot = new Quaternionf().rotationX((float)Math.toRadians((double)headPitch));
             for (Part part : parts) {
-                part.display.setRotation(part.head ? headYaw : body, 0f);
-                if (part.swing == 0f && part.applied) continue;
-                float angle = part.swing == 0f ? 0f
-                        : (float) Math.toRadians(part.swing * Math.sin(seconds / part.period * Math.PI * 2 + part.phase));
+                part.display.setRotation(part.head ? headYaw : body, 0.0f);
+                boolean pitchChanged = part.head && Math.abs(headPitch - part.lastPitch) > 0.5f;
+                if (part.swing == 0.0f && part.applied && !pitchChanged) continue;
+                float angle = part.swing == 0.0f ? 0.0f : (float)Math.toRadians((double)part.swing * Math.sin(seconds / (double)part.period * Math.PI * 2.0 + (double)part.phase));
                 Quaternionf rotation = new Quaternionf().rotationAxis(angle, part.axisX, part.axisY, part.axisZ);
-                float shift = (part.head ? NECK : 0f) - ride;
+                float shift = (part.head ? 1.4f : 0.0f) - ride;
                 Vector3f center = new Vector3f(part.center.x, part.center.y + shift, part.center.z);
                 Vector3f pivot = new Vector3f(part.pivot.x, part.pivot.y + shift, part.pivot.z);
-                Vector3f corner = new Vector3f(center).sub(part.size.x / 2f, part.size.y / 2f, part.size.z / 2f);
-                Vector3f translation = new Vector3f(corner).sub(pivot).rotate(rotation).add(pivot);
-                part.display.setTransformation(new Transformation(translation, rotation, new Vector3f(part.size), new Quaternionf()));
+                Vector3f corner = new Vector3f((Vector3fc)center).sub(part.size.x / 2.0f, part.size.y / 2.0f, part.size.z / 2.0f);
+                Vector3f translation = new Vector3f((Vector3fc)corner).sub((Vector3fc)pivot).rotate((Quaternionfc)rotation).add((Vector3fc)pivot);
+                if (part.head) {
+                    // Tilt the whole ear around the neck by the player's pitch.
+                    // Neck = head-space origin. Raise the y value (e.g. shift + 0.2f) to pivot around mid-head instead.
+                    Vector3f neck = new Vector3f(0.0f, shift, 0.0f);
+                    translation.sub((Vector3fc)neck).rotate((Quaternionfc)pitchRot).add((Vector3fc)neck);
+                    rotation = new Quaternionf((Quaternionfc)pitchRot).mul((Quaternionfc)rotation);
+                    part.lastPitch = headPitch;
+                }
+                part.display.setTransformation(new Transformation(translation, rotation, new Vector3f((Vector3fc)part.size), new Quaternionf()));
                 part.display.setInterpolationDelay(0);
                 part.applied = true;
             }
@@ -185,7 +238,29 @@ public final class SpeciesModels {
     }
 
     public void shutdown() {
-        for (UUID uuid : new ArrayList<>(active.keySet())) removeParts(uuid);
-        active.clear();
+        for (UUID uuid : new ArrayList<UUID>(this.active.keySet())) {
+            this.removeParts(uuid);
+        }
+        this.active.clear();
+    }
+
+    private static final class Part {
+        BlockDisplay display;
+        boolean head;
+        Vector3f center;
+        Vector3f size;
+        Vector3f pivot;
+        float axisX;
+        float axisY;
+        float axisZ;
+        float swing;
+        float period;
+        float phase;
+        boolean applied;
+        float lastPitch;
+
+        private Part() {
+        }
     }
 }
+
