@@ -1,0 +1,13 @@
+name: SpeciesSMP
+version: 1.0.0
+main: com.kodari.species.SpeciesPlugin
+api-version: '26.3'
+description: Configurable species, abilities and introductions
+commands:
+  species:
+    description: Manage species and introductions
+    usage: /species help
+permissions:
+  species.admin:
+    description: Manage species and preview introductions
+    default: op

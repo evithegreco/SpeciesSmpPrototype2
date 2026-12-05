@@ -1,0 +1,142 @@
+species:
+  polar_bear:
+    name: Polar Bear
+    color: AQUA
+    parts:
+      - {block: WHITE_CONCRETE, attach: head, offset: [0.17, 0.56, 0.0], size: [0.16, 0.16, 0.08], swing: 14, swing-axis: z, swing-seconds: 3}
+      - {block: WHITE_CONCRETE, attach: head, offset: [-0.17, 0.56, 0.0], size: [0.16, 0.16, 0.08], swing: 14, swing-axis: z, swing-seconds: 3, phase: 3.1}
+      - {block: WHITE_CONCRETE, attach: body, offset: [0.0, 0.8, -0.19], size: [0.1, 0.1, 0.12]}
+    description: A powerful bear adapted to the cold.
+    sounds:
+      hurt: ENTITY_POLAR_BEAR_HURT
+      death: ENTITY_POLAR_BEAR_DEATH
+      volume: 1.0
+      pitch: 1.0
+    freeze-immune: true
+    melee-multiplier: 1.3
+    fall-multiplier: 1.0
+    heat:
+      enabled: true
+      temperature: 1.0
+      damage: 1.0
+      interval-seconds: 5
+    passive-effects: []
+    land-effects: []
+    water-effects: []
+    primary:
+      name: Bear Rage
+      type: rage
+      duration-seconds: 8
+      cooldown-seconds: 45
+      amplifier: 1
+    secondary:
+      name: Winter Endurance
+      type: endurance
+      duration-seconds: 12
+      cooldown-seconds: 60
+      amplifier: 0
+  turtle:
+    name: Turtle
+    color: GREEN
+    parts:
+      - {block: GREEN_CONCRETE, attach: body, offset: [0.0, 1.12, -0.185], size: [0.6, 0.6, 0.12]}
+      - {block: GREEN_TERRACOTTA, attach: body, offset: [0.0, 1.12, -0.285], size: [0.44, 0.44, 0.08]}
+      - {block: GREEN_CONCRETE, attach: body, offset: [0.0, 0.72, -0.185], size: [0.06, 0.06, 0.12], swing: 10, swing-axis: y, swing-seconds: 4, pivot: [0.0, 0.72, -0.125]}
+    description: A resilient creature at home in the water.
+    sounds:
+      hurt: ENTITY_TURTLE_HURT
+      death: ENTITY_TURTLE_DEATH
+      volume: 1.0
+      pitch: 1.0
+    melee-multiplier: 1.0
+    fall-multiplier: 0.5
+    passive-effects:
+      - WATER_BREATHING:0
+    land-effects:
+      - SLOWNESS:0
+    water-effects:
+      - DOLPHINS_GRACE:0
+    primary:
+      name: Shell Defense
+      type: defense
+      duration-seconds: 8
+      cooldown-seconds: 40
+      amplifier: 1
+    secondary:
+      name: Water Dash
+      type: water_dash
+      power: 1.6
+      cooldown-seconds: 20
+  enderman:
+    name: Enderman
+    color: LIGHT_PURPLE
+    ambient-particle: PORTAL
+    description: A swift wanderer touched by the void.
+    sounds:
+      hurt: ENTITY_ENDERMAN_HURT
+      death: ENTITY_ENDERMAN_DEATH
+      volume: 1.0
+      pitch: 1.0
+    melee-multiplier: 1.0
+    fall-multiplier: 0.0
+    water-weakness:
+      enabled: true
+      damage: 1.0
+      interval-seconds: 3
+    passive-effects:
+      - SPEED:0
+      - NIGHT_VISION:0
+    land-effects: []
+    water-effects: []
+    primary:
+      name: Teleport
+      type: teleport
+      range: 12
+      cooldown-seconds: 20
+    secondary:
+      name: Void Shift
+      type: void_shift
+      duration-seconds: 6
+      cooldown-seconds: 40
+      amplifier: 1
+  cat:
+    name: Cat
+    color: GOLD
+    parts:
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.54, 0.0], size: [0.14, 0.12, 0.06], swing: 12, swing-axis: z, swing-seconds: 2.5, pivot: [0.15, 0.48, 0.0]}
+      - {block: BLACK_CONCRETE, attach: head, offset: [0.15, 0.65, 0.0], size: [0.07, 0.1, 0.05], swing: 12, swing-axis: z, swing-seconds: 2.5, pivot: [0.15, 0.48, 0.0]}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.54, 0.0], size: [0.14, 0.12, 0.06], swing: 12, swing-axis: z, swing-seconds: 2.5, phase: 3.1, pivot: [-0.15, 0.48, 0.0]}
+      - {block: BLACK_CONCRETE, attach: head, offset: [-0.15, 0.65, 0.0], size: [0.07, 0.1, 0.05], swing: 12, swing-axis: z, swing-seconds: 2.5, phase: 3.1, pivot: [-0.15, 0.48, 0.0]}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.8, -0.275], size: [0.08, 0.08, 0.3], swing: 18, swing-axis: y, swing-seconds: 2.5, pivot: [0.0, 0.8, -0.125]}
+      - {block: BLACK_CONCRETE, attach: body, offset: [0.0, 0.91, -0.385], size: [0.08, 0.3, 0.08], swing: 18, swing-axis: y, swing-seconds: 2.5, pivot: [0.0, 0.8, -0.125]}
+    description: A nimble hunter with quick reflexes.
+    sounds:
+      hurt: ENTITY_CAT_HURT
+      death: ENTITY_CAT_HURT
+      volume: 1.0
+      pitch: 1.0
+    melee-multiplier: 1.0
+    fall-multiplier: 0.35
+    repel-creepers: true
+    climb:
+      enabled: true
+      speed: 0.18
+      blocks:
+        - STONE
+        - COBBLESTONE
+        - OAK_LOG
+    passive-effects:
+      - SPEED:0
+    land-effects: []
+    water-effects: []
+    primary:
+      name: Pounce
+      type: pounce
+      power: 1.2
+      cooldown-seconds: 15
+    secondary:
+      name: Cat Reflexes
+      type: reflexes
+      duration-seconds: 6
+      cooldown-seconds: 35
+      amplifier: 1

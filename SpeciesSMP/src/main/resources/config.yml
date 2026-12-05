@@ -1,0 +1,31 @@
+resource-pack:
+  url: ''
+  sha1: ''
+  required: false
+  failure-message: '&eThe Species SMP resource pack was not loaded; custom visuals may be missing.'
+cinematic:
+  line-seconds: 4
+  scene-height: 80
+  title: '&fSPECIES SMP'
+  begin: '&fRight-click the star to BEGIN JOURNEY'
+  music: MUSIC_DISC_OTHERSIDE
+  music-volume: 0.55
+  subtitle-sound: BLOCK_NOTE_BLOCK_CHIME
+  subtitle-volume: 0.7
+  subtitle-pitch: 1.3
+  welcome:
+    - 'Welcome to Species SMP.'
+    - 'Every creature has a place in this world.'
+    - 'But not everyone is the same.'
+    - 'Your appearance is more than just an identity.'
+    - "Now... let us reveal your species."
+  pre-reveal:
+    - 'Beyond the familiar, something ancient is awakening.'
+    - 'A spark of another life waits within the stars.'
+    - 'It has been with you since the beginning.'
+    - 'Watch closely as its light reveals the truth.'
+  introduction:
+    - 'A new story is waiting for you.'
+    - 'Your gifts will shape the path ahead.'
+    - 'Learn their strengths, and remember their weaknesses.'
+    - 'Every journey begins with a single step.'
